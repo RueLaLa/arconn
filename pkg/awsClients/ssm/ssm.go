@@ -5,13 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
+	"os/signal"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
-	"github.com/aws/session-manager-plugin/pkg/session"
-	_ "github.com/aws/session-manager-plugin/pkg/session/portsession"
-	_ "github.com/aws/session-manager-plugin/pkg/session/shellsession"
 	"github.com/manifoldco/promptui"
 	"github.com/ruelala/arconn/pkg/awsClients/AwsConfig"
 	"github.com/ruelala/arconn/pkg/utils"
@@ -151,11 +150,27 @@ func Connect(args utils.Args, target utils.Target) {
 		target.SessionInfo = string(session_raw)
 	}
 
-	session.ValidateInputAndStartSession(
+	plugin, err := exec.LookPath("session-manager-plugin")
+	if err != nil {
+		utils.Panic(fmt.Errorf("session-manager-plugin not found in PATH, see https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html"))
+	}
+
+	// same argument order the aws cli uses when invoking the plugin
+	cmd := exec.Command(
+		plugin,
 		target.SessionInfo,
+		config.Region,
+		"StartSession",
 		args.Profile,
-		fmt.Sprintf("https://ssm.%s.amazonaws.com", config.Region),
 		string(target_json),
-		os.Stdout,
+		fmt.Sprintf("https://ssm.%s.amazonaws.com", config.Region),
 	)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	// let the plugin handle ctrl-c so it reaches the remote session
+	signal.Ignore(os.Interrupt)
+	defer signal.Reset(os.Interrupt)
+	utils.Panic(cmd.Run())
 }

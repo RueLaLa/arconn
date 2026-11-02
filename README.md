@@ -7,6 +7,8 @@ arconn: Aws Remote CONNect
 ## Installation
 Head on over to the [latest release](https://github.com/RueLaLa/arconn/releases/latest) and download the OS and architecture appropriate zip file. Extract the binary and place it somewhere in your `$PATH`.
 
+`arconn` also requires the AWS [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) to be installed and available in your `$PATH` as `session-manager-plugin`.
+
 ## Usage
 ```
 arconn
