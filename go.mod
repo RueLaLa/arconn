@@ -11,7 +11,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssm v1.55.6
 	github.com/aws/session-manager-plugin v1.2.633
 	github.com/aws/smithy-go v1.22.1
-	github.com/buger/jsonparser v1.1.1
+	github.com/buger/jsonparser v1.1.2
 	github.com/integrii/flaggy v1.5.2
 	github.com/manifoldco/promptui v0.9.0
 	golang.org/x/mod v0.22.0
